@@ -8,6 +8,12 @@ hidden by default.
 This repository contains the hack source, the converted media stream, build
 tools, and a BPS patcher. It does **not** contain or distribute a Nintendo ROM.
 
+## Video showcase
+
+[![Watch the Ocarina of Time: Bad Apple showcase on YouTube](https://img.youtube.com/vi/XkX8LjQQNso/maxresdefault.jpg)](https://youtu.be/XkX8LjQQNso)
+
+[Watch the video showcase on YouTube](https://youtu.be/XkX8LjQQNso).
+
 ## Features
 
 - Direct boot into a custom blank map with invisible collision and boundaries.
