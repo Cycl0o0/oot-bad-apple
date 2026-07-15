@@ -1,7 +1,7 @@
 /*
  * File: z_opening.c
  * Overlay: ovl_opening
- * Description: Initializes the game into the title screen
+ * Description: Initializes the retail title Play state used to enter the Bad Apple theater
  */
 
 #include "gfx.h"

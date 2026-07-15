@@ -610,6 +610,12 @@ void Sram_WriteSave(SramContext* sramCtx) {
     u16 j;
     u16* ptr;
 
+    // Direct-boot modes use 0xFF to mark an ephemeral session. Never turn
+    // that marker into an out-of-bounds slot lookup or overwrite a real save.
+    if ((u32)gSaveContext.fileNum >= 3) {
+        return;
+    }
+
     gSaveContext.save.info.checksum.value = 0;
 
     ptr = (u16*)&gSaveContext;

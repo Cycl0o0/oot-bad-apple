@@ -4,6 +4,7 @@
 
 #include "array_count.h"
 #include "audiothread_cmd.h"
+#include "bad_apple.h"
 #include "ultra64.h"
 #include "versions.h"
 #include "audio.h"
@@ -74,7 +75,8 @@ AudioTask* AudioThread_UpdateImpl(void) {
 
     if (gAudioCtx.resetTimer < 16) {
         if (gAudioCtx.aiBufLengths[index] != 0) {
-            osAiSetNextBuffer(gAudioCtx.aiBuffers[index], gAudioCtx.aiBufLengths[index] * 4);
+            BadApple_AudioSubmitBuffer(gAudioCtx.aiBuffers[index], gAudioCtx.aiBufLengths[index],
+                                       gAudioCtx.audioBufferParameters.aiSamplingFrequency);
             if (gAudioCtx.aiBuffers[index]) {}
             if (gAudioCtx.aiBufLengths[index]) {}
         }

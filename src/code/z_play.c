@@ -1,6 +1,7 @@
 #include "libc64/malloc.h"
 #include "libc64/qrand.h"
 #include "libu64/debug.h"
+#include "bad_apple.h"
 #include "array_count.h"
 #include "buffers.h"
 #include "color.h"
@@ -60,6 +61,7 @@ FaultClient D_801614B8;
 #endif
 
 s16 sTransitionFillTimer;
+static s32 sBadAppleBootState;
 
 #if DEBUG_FEATURES
 void* gDebugCutsceneScript = NULL;
@@ -69,6 +71,35 @@ UNK_TYPE D_8012D1F4 = 0; // unused
 Input* D_8012D1F8 = NULL;
 
 void Play_SpawnScene(PlayState* this, s32 sceneId, s32 spawn);
+
+static void Play_ConfigureBadAppleTheater(void) {
+    gSaveContext.gameMode = GAMEMODE_NORMAL;
+    gSaveContext.fileNum = 0xFF;
+    gSaveContext.save.linkAge = LINK_AGE_ADULT;
+    gSaveContext.magicFillTarget = gSaveContext.save.info.playerData.magic;
+    gSaveContext.magicCapacity = 0;
+    gSaveContext.save.info.playerData.magicLevel = 0;
+    gSaveContext.save.info.playerData.magic = 0;
+    gSaveContext.save.cutsceneIndex = CS_INDEX_NONE;
+    gSaveContext.nextCutsceneIndex = NEXT_CS_INDEX_NONE;
+    gSaveContext.cutsceneTrigger = 0;
+    gSaveContext.save.dayTime = CLOCK_TIME(12, 0);
+    gSaveContext.skyboxTime = gSaveContext.save.dayTime;
+    gSaveContext.respawnFlag = 0;
+    gSaveContext.respawn[RESPAWN_MODE_DOWN].entranceIndex = ENTR_CUTSCENE_MAP_0_7;
+    gSaveContext.seqId = (u8)NA_BGM_DISABLED;
+    gSaveContext.natureAmbienceId = NATURE_ID_DISABLED;
+    gSaveContext.forcedSeqId = NA_BGM_GENERAL_SFX;
+    gSaveContext.timerState = TIMER_STATE_OFF;
+    gSaveContext.subTimerState = SUBTIMER_STATE_OFF;
+    gSaveContext.showTitleCard = false;
+    gSaveContext.prevHudVisibilityMode = HUD_VISIBILITY_ALL;
+    gSaveContext.buttonStatus[0] = gSaveContext.buttonStatus[1] = gSaveContext.buttonStatus[2] =
+        gSaveContext.buttonStatus[3] = gSaveContext.buttonStatus[4] = BTN_ENABLED;
+    gSaveContext.forceRisingButtonAlphas = gSaveContext.nextHudVisibilityMode = gSaveContext.hudVisibilityMode =
+    gSaveContext.hudVisibilityModeTimer = 0;
+    gSaveContext.nextTransitionType = TRANS_TYPE_INSTANT;
+}
 
 // This macro prints the number "1" with a file and line number if R_ENABLE_PLAY_LOGS is enabled.
 // For example, it can be used to trace the play state execution at a high level.
@@ -302,6 +333,11 @@ void Play_Init(GameState* thisx) {
         this->state.running = false;
         SET_NEXT_GAMESTATE(&this->state, TitleSetup_Init, TitleSetupState);
         return;
+    }
+
+    if (sBadAppleBootState == 1) {
+        Play_ConfigureBadAppleTheater();
+        sBadAppleBootState = 2;
     }
 
 #if PLATFORM_GC && DEBUG_FEATURES
@@ -588,6 +624,15 @@ void Play_Update(PlayState* this) {
 
     gSegments[4] = OS_K0_TO_PHYSICAL(this->objectCtx.slots[this->objectCtx.mainKeepSlot].segment);
     gSegments[5] = OS_K0_TO_PHYSICAL(this->objectCtx.slots[this->objectCtx.subKeepSlot].segment);
+
+    if ((sBadAppleBootState == 0) && (gSaveContext.gameMode == GAMEMODE_TITLE_SCREEN)) {
+        this->nextEntranceIndex = ENTR_CUTSCENE_MAP_0_7;
+        this->transitionType = TRANS_TYPE_INSTANT;
+        this->transitionTrigger = TRANS_TRIGGER_START;
+        sBadAppleBootState = 1;
+    } else if (sBadAppleBootState == 2) {
+        BadApple_Update(this);
+    }
     gSegments[2] = OS_K0_TO_PHYSICAL(this->sceneSegment);
 
     if (FrameAdvance_Update(&this->frameAdvCtx, &input[1])) {
@@ -1328,6 +1373,8 @@ void Play_Draw(PlayState* this) {
             Environment_FillScreen(gfxCtx, 0, 0, 0, this->bgCoverAlpha, FILL_SCREEN_OPA);
         }
 
+        BadApple_DrawWorld(this);
+
         if (!DEBUG_FEATURES || (R_HREG_MODE != HREG_MODE_PLAY) || R_PLAY_DRAW_ACTORS) {
             Actor_DrawAll(this, &this->actorCtx);
         }
@@ -1392,6 +1439,7 @@ void Play_Draw(PlayState* this) {
         }
 
     Play_Draw_DrawOverlayElements:
+        BadApple_DrawOverlay(this);
         if (!DEBUG_FEATURES || (R_HREG_MODE != HREG_MODE_PLAY) || R_PLAY_DRAW_OVERLAY_ELEMENTS) {
             Play_DrawOverlayElements(this);
         }

@@ -85,6 +85,8 @@ DECLARE_SEGMENT(code)
 DECLARE_ROM_SEGMENT(code)
 DECLARE_BSS_SEGMENT(code)
 
+DECLARE_ROM_SEGMENT(badapple)
+
 // N64-only, these are not wrapped in an `#if PLATFORM_N64`
 // so that the N64DD code can always be built.
 DECLARE_SEGMENT(n64dd)

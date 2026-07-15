@@ -1,3 +1,52 @@
+# Ocarina of Time: Bad Apple
+
+An Ocarina of Time ROM hack that boots directly into a blank theater and plays
+Bad Apple with synchronized audio. Adult Link remains fully playable, the
+native HUD and pause interface remain available, and the optional player UI is
+hidden by default.
+
+This repository contains the hack source, the converted media stream, build
+tools, and a BPS patcher. It does **not** contain or distribute a Nintendo ROM.
+
+## Features
+
+- Direct boot into a custom blank map with invisible collision and boundaries.
+- 160x120, 20 fps delta video with mono 16 kHz IMA ADPCM audio.
+- Playable, picture-in-picture, and full-screen display modes.
+- Pause, seek, restart, visibility, UI, and black/white inversion controls.
+- Save isolation: the theater never reads or overwrites the three normal slots.
+- Native OoT HUD visible at boot; custom status/help UI hidden until requested.
+
+## Build and patch
+
+The supported base is the big-endian European Rev 1 PAL ROM (`.z64`) with MD5
+`d714580dd74c2c033f5e1b6dc0aeac77`. Supply your own lawfully obtained copy.
+
+See [BAD_APPLE_README.md](BAD_APPLE_README.md) for the complete media
+conversion, toolchain setup, compilation, BPS creation/application, controls,
+output files, checksums, and troubleshooting instructions.
+
+The short build command after setup is:
+
+```sh
+env -u CFLAGS -u CXXFLAGS -u CPPFLAGS -u LDFLAGS \
+  gmake compress VERSION=pal-1.1 NON_MATCHING=1 COMPARE=0 -j8
+```
+
+Published releases contain a BPS patch only. Apply it to the exact clean base
+ROM; never redistribute the resulting `.z64` file.
+
+## License
+
+Original hack code and tooling are Copyright (C) 2026 cycl0o0 and licensed
+under the [GNU Affero General Public License v3.0 or later](LICENSE).
+Third-party code, game assets, trademarks, and source media remain subject to
+their respective owners and notices.
+
+---
+
+## Upstream Ocarina of Time decompilation documentation
+
 # The Legend of Zelda: Ocarina of Time
 
 [![Build Status][gha-badge]][gha] [![Decompilation Progress][progress-badge]][progress] [![Contributors][contributors-badge]][contributors] [![Discord Channel][discord-badge]][discord]

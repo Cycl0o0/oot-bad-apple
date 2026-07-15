@@ -240,7 +240,9 @@ void ConsoleLogo_Init(GameState* thisx) {
     View_Init(&this->view, this->state.gfxCtx);
     this->state.main = ConsoleLogo_Main;
     this->state.destroy = ConsoleLogo_Destroy;
-    this->exit = false;
+    // Run the retail Console Logo state once for SRAM/CIC setup, then proceed
+    // immediately to the Bad Apple theater bootstrap.
+    this->exit = true;
 
 #if OOT_VERSION < GC_US || PLATFORM_IQUE
     if (!(gPadMgr.validCtrlrsMask & 1)) {

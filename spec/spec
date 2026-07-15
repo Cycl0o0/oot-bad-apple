@@ -613,6 +613,7 @@ beginseg
 #endif
     include "$(BUILD_DIR)/src/code/z_kaleido_manager.o"
     include "$(BUILD_DIR)/src/code/z_kaleido_scope_call.o"
+    include "$(BUILD_DIR)/src/code/bad_apple.o"
     include "$(BUILD_DIR)/src/code/z_play.o"
     include "$(BUILD_DIR)/src/code/PreRender.o"
     include "$(BUILD_DIR)/src/code/TwoHeadGfxArena.o"
@@ -1486,4 +1487,12 @@ beginseg
     compress
     romalign 0x1000
     include "$(BUILD_DIR)/baserom/softsprite_matrix_static.o"
+endseg
+
+// Bad Apple media must remain uncompressed so the player can DMA individual
+// video and audio blocks without allocating the whole stream in RAM.
+beginseg
+    name "badapple"
+    romalign 0x10
+    include "$(BUILD_DIR)/data/bad_apple_stream.o"
 endseg
